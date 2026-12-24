@@ -6,6 +6,8 @@ import { creditsRouter } from './modules/credits/credits.routes.js';
 
 export const app = express();
 app.use(express.json());
+app.use(express.static('client/dist'));
+
 app.use('/slots', slotsRouter);
 app.use('/auth', authRouter);
 app.use('/bookings', bookingsRouter);

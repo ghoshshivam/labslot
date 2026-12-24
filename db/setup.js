@@ -10,7 +10,7 @@ for (const file of ['db/schema.sql', 'db/seed.sql']) {
 }
 
 await client.query('UPDATE users SET password_hash = $1', [
-  await bcrypt.hash('password123', 10),
+  await bcrypt.hash(process.env.SEED_PASSWORD || 'password123', 10),
 ]);
 
 await client.end();

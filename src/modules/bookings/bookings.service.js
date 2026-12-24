@@ -1,3 +1,4 @@
+import { pool } from '../../db/pool.js';
 import { inTransaction } from '../../db/transaction.js';
 import * as credits from '../credits/credits.repository.js';
 
@@ -25,7 +26,8 @@ export function bookSlot(userId, slotId, key) {
     const { rows: [slot] } = await db.query(
       `SELECT e.cost FROM slots s JOIN equipment e ON e.id = s.equipment_id
        WHERE s.id = $1 AND s.starts_at > now() AND e.status = 'available'`,
-      [slotId]);
+      [slotId]
+    );
     if (!slot) throw new BookingError(404, 'Slot not available');
 
     if (await credits.getBalance(db, userId) < slot.cost) {
@@ -36,7 +38,8 @@ export function bookSlot(userId, slotId, key) {
     try {
       ({ rows: [booking] } = await db.query(
         'INSERT INTO bookings (user_id, slot_id) VALUES ($1, $2) RETURNING id, slot_id, status',
-        [userId, slotId]));
+        [userId, slotId]
+      ));
     } catch (err) {
       if (err.code === '23505') throw new BookingError(409, 'Slot already booked');
       throw err;
@@ -55,7 +58,8 @@ export function cancelBooking(userId, bookingId) {
       `SELECT b.id, b.status, s.starts_at > now() AS upcoming
        FROM bookings b JOIN slots s ON s.id = b.slot_id
        WHERE b.id = $1 AND b.user_id = $2`,
-      [bookingId, userId]);
+      [bookingId, userId]
+    );
     if (!booking) throw new BookingError(404, 'Booking not found');
     if (booking.status === 'cancelled') return { id: booking.id, status: 'cancelled' };
     if (!booking.upcoming) throw new BookingError(409, 'Slot has already started');
@@ -64,4 +68,17 @@ export function cancelBooking(userId, bookingId) {
     await credits.addRefund(db, bookingId);
     return { id: booking.id, status: 'cancelled' };
   });
+}
+
+export async function listBookings(userId) {
+  const { rows } = await pool.query(
+    `SELECT b.id, e.name AS equipment, s.starts_at
+     FROM bookings b
+     JOIN slots s ON s.id = b.slot_id
+     JOIN equipment e ON e.id = s.equipment_id
+     WHERE b.user_id = $1 AND b.status = 'active'
+     ORDER BY s.starts_at`,
+    [userId]
+  );
+  return rows;
 }

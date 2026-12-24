@@ -18,10 +18,12 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/labslot
       JWT_SECRET: test-secret-only-for-ci
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci
       - run: node db/setup.js
       - run: npm test
+      - run: npm --prefix client ci
+      - run: npm --prefix client run build
