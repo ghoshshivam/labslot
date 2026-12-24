@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test",
-    "start": "node src/server.js"
+    "test": "node --env-file-if-exists=.env --test",
+    "start": "node src/server.js",
+    "dev": "node --env-file=.env src/server.js"
   },
   "keywords": [],
   "author": "",
