@@ -1,12 +1,22 @@
 import express from 'express';
 import { slotsRouter } from './modules/slots/slots.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { bookingsRouter } from './modules/bookings/bookings.routes.js';
+import { creditsRouter } from './modules/credits/credits.routes.js';
 
 export const app = express();
 app.use(express.json());
 app.use('/slots', slotsRouter);
 app.use('/auth', authRouter);
+app.use('/bookings', bookingsRouter);
+app.use('/credits', creditsRouter);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
+});
+
+app.use((err, req, res, next) => {
+  const status = err.status || 500;
+  if (status === 500) console.error(err);
+  res.status(status).json({ error: status === 500 ? 'Something went wrong' : err.message });
 });
