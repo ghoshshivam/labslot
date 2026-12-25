@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
+import Assistant from './Assistant.jsx';
 
 const when = (t) => new Date(t).toLocaleString();
 
@@ -49,6 +50,8 @@ export default function Dashboard() {
         <span className="badge">Balance: {data.balance} credits</span>
         {message && <span className="msg">{message}</span>}
       </div>
+
+      <Assistant busy={busy} onConfirm={(id) => run(() => book(id))} />
 
       <h2>My bookings</h2>
       {data.bookings.length === 0 ? (

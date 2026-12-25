@@ -3,6 +3,7 @@ import { slotsRouter } from './modules/slots/slots.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { bookingsRouter } from './modules/bookings/bookings.routes.js';
 import { creditsRouter } from './modules/credits/credits.routes.js';
+import { agentRouter } from './agents/agent.routes.js';
 
 export const app = express();
 app.use(express.json());
@@ -12,6 +13,7 @@ app.use('/slots', slotsRouter);
 app.use('/auth', authRouter);
 app.use('/bookings', bookingsRouter);
 app.use('/credits', creditsRouter);
+app.use('/agent', agentRouter);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
