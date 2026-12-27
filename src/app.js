@@ -6,7 +6,8 @@ import { creditsRouter } from './modules/credits/credits.routes.js';
 import { agentRouter } from './agents/agent.routes.js';
 
 export const app = express();
-app.use(express.json());
+app.set('trust proxy', 1); // Render sits in front of the app
+app.use(express.json({ limit: '10kb' }));
 app.use(express.static('client/dist'));
 
 app.use('/slots', slotsRouter);
@@ -22,5 +23,8 @@ app.get('/health', (req, res) => {
 app.use((err, req, res, next) => {
   const status = err.status || 500;
   if (status === 500) console.error(err);
-  res.status(status).json({ error: status === 500 ? 'Something went wrong' : err.message });
+  let message = status === 500 ? 'Something went wrong' : err.message;
+  if (err.type === 'entity.parse.failed') message = 'Invalid JSON';
+  if (err.type === 'entity.too.large') message = 'Request too large';
+  res.status(status).json({ error: message });
 });

@@ -2,10 +2,11 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { pool } from '../../db/pool.js';
+import { loginLimit } from '../../middleware/limits.js';
 
 export const authRouter = Router();
 
-authRouter.post('/login', async (req, res) => {
+authRouter.post('/login', loginLimit, async (req, res) => {
   const { email, password } = req.body ?? {};
   if (typeof email !== 'string' || typeof password !== 'string') {
     return res.status(400).json({ error: 'Email and password required' });
@@ -14,7 +15,7 @@ authRouter.post('/login', async (req, res) => {
   const { rows: [user] } = await pool.query(
     'SELECT id, role, password_hash FROM users WHERE email = $1', [email]);
 
-  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+  if (!user?.password_hash || !(await bcrypt.compare(password, user.password_hash))) {
     return res.status(401).json({ error: 'Wrong email or password' });
   }
 
