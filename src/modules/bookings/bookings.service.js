@@ -80,7 +80,7 @@ export async function listBookings(userId) {
      FROM bookings b
      JOIN slots s ON s.id = b.slot_id
      JOIN equipment e ON e.id = s.equipment_id
-     WHERE b.user_id = $1 AND b.status = 'active'
+     WHERE b.user_id = $1 AND b.status = 'active' AND s.ends_at > now()
      ORDER BY s.starts_at`,
     [userId]
   );
