@@ -8,9 +8,9 @@ export default function Login({ onLogin }) {
     e.preventDefault();
     setError('');
     try {
-      const { token } = await api('/auth/login', Object.fromEntries(new FormData(e.target)));
+      const { token, role } = await api('/auth/login', Object.fromEntries(new FormData(e.target)));
       setToken(token);
-      onLogin();
+      onLogin(role);
     } catch (err) {
       setError(err.message);
     }

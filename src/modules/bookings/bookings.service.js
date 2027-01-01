@@ -11,7 +11,7 @@ export class BookingError extends Error {
 
 // makes one user's requests wait in a queue
 const lockUser = (db, userId) =>
-  db.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [userId]);
+  db.query('SELECT id FROM users WHERE id = $1 FOR NO KEY UPDATE', [userId]);
 
 export function bookSlot(userId, slotId, key) {
   return inTransaction(async (db) => {
@@ -25,7 +25,8 @@ export function bookSlot(userId, slotId, key) {
 
     const { rows: [slot] } = await db.query(
       `SELECT e.cost FROM slots s JOIN equipment e ON e.id = s.equipment_id
-       WHERE s.id = $1 AND s.starts_at > now() AND e.status = 'available'`,
+       WHERE s.id = $1 AND s.starts_at > now() AND e.status = 'available'
+       FOR SHARE OF e`,
       [slotId]
     );
     if (!slot) throw new BookingError(404, 'Slot not available');
@@ -64,8 +65,11 @@ export function cancelBooking(userId, bookingId) {
     if (booking.status === 'cancelled') return { id: booking.id, status: 'cancelled' };
     if (!booking.upcoming) throw new BookingError(409, 'Slot has already started');
 
-    await db.query("UPDATE bookings SET status = 'cancelled' WHERE id = $1", [bookingId]);
-    await credits.addRefund(db, bookingId);
+    const changed = await db.query(
+      "UPDATE bookings SET status = 'cancelled' WHERE id = $1 AND status = 'active'",
+      [bookingId]
+    );
+    if (changed.rowCount) await credits.addRefund(db, bookingId);
     return { id: booking.id, status: 'cancelled' };
   });
 }

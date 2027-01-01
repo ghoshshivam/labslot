@@ -21,5 +21,5 @@ authRouter.post('/login', loginLimit, async (req, res) => {
 
   const token = jwt.sign({ id: user.id, role: user.role },
     process.env.JWT_SECRET, { expiresIn: '2h' });
-  res.json({ token });
+  res.json({ token, role: user.role });
 });

@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import Login from './components/Login.jsx';
 import Dashboard from './components/Dashboard.jsx';
+import Admin from './components/Admin.jsx';
 
 export default function App() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [role, setRole] = useState('');
 
   return (
     <main>
       <h1>LabSlot</h1>
-      {loggedIn ? <Dashboard /> : <Login onLogin={() => setLoggedIn(true)} />}
+      {!role ? <Login onLogin={setRole} /> : role === 'staff' ? <Admin /> : <Dashboard />}
     </main>
   );
 }

@@ -4,6 +4,7 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { bookingsRouter } from './modules/bookings/bookings.routes.js';
 import { creditsRouter } from './modules/credits/credits.routes.js';
 import { agentRouter } from './agents/agent.routes.js';
+import { adminRouter } from './modules/admin/admin.routes.js';
 
 export const app = express();
 app.set('trust proxy', 1); // Render sits in front of the app
@@ -15,6 +16,7 @@ app.use('/auth', authRouter);
 app.use('/bookings', bookingsRouter);
 app.use('/credits', creditsRouter);
 app.use('/agent', agentRouter);
+app.use('/admin', adminRouter);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });

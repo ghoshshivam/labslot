@@ -12,6 +12,7 @@ export default defineConfig({
       '/bookings': api,
       '/credits': api,
       '/agent': api,
+      '/admin': api,
     },
   },
 });
