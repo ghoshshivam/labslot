@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --env-file-if-exists=.env --test",
+    "test": "node --env-file-if-exists=.env.test --test",
     "start": "node src/server.js",
     "dev": "node --env-file=.env src/server.js"
   },
